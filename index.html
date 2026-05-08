@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Human Skills in the Age of AI</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f8f7f4;--surface:#ffffff;--surface2:#f1efe8;--text:#1a1a18;--text2:#5f5e5a;--text3:#888780;
+  --border:rgba(0,0,0,0.12);--accent:#534ab7;--accent-light:#eeedfe;--accent-mid:#7f77dd;
+  --teal:#1d9e75;--teal-light:#e1f5ee;--coral:#d85a30;--coral-light:#faece7;--amber:#ba7517;--amber-light:#faeeda;
+  --radius:12px;--radius-sm:8px;
+}
+[data-theme=dark]{
+  --bg:#1a1a18;--surface:#2c2c2a;--surface2:#444441;--text:#f1efe8;--text2:#b4b2a9;--text3:#888780;
+  --border:rgba(255,255,255,0.12);--accent-light:#26215c;--teal-light:#04342c;--coral-light:#4a1b0c;--amber-light:#412402;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background .3s,color .3s;font-size:16px;line-height:1.6}
+.screen{display:none;min-height:100vh;padding:2rem 1rem}
+.screen.active{display:block}
+.container{max-width:720px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:3rem;padding-bottom:1rem;border-bottom:0.5px solid var(--border)}
+.logo{font-size:15px;font-weight:500;color:var(--text2);letter-spacing:.02em}
+.header-controls{display:flex;gap:8px;align-items:center}
+.btn-icon{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius-sm);width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);font-size:16px;transition:background .2s}
+.btn-icon:hover{background:var(--surface2)}
+.lang-active{background:var(--accent-light);color:var(--accent);border-color:var(--accent-mid)}
+
+/* Welcome */
+.hero{text-align:center;padding:3rem 0 2rem}
+.hero-badge{display:inline-block;background:var(--accent-light);color:var(--accent);padding:6px 16px;border-radius:20px;font-size:13px;font-weight:500;margin-bottom:1.5rem}
+h1{font-size:2.2rem;font-weight:500;line-height:1.2;margin-bottom:1rem;color:var(--text)}
+.hero-sub{font-size:1.05rem;color:var(--text2);max-width:520px;margin:0 auto 2.5rem;line-height:1.7}
+.btn-primary{background:var(--accent);color:#fff;border:none;padding:14px 32px;border-radius:var(--radius-sm);font-size:16px;font-weight:500;cursor:pointer;transition:opacity .2s;display:inline-flex;align-items:center;gap:8px}
+.btn-primary:hover{opacity:.9}
+
+/* Test */
+.progress-bar{height:4px;background:var(--surface2);border-radius:2px;margin-bottom:2rem;overflow:hidden}
+.progress-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .4s}
+.q-meta{font-size:13px;color:var(--text3);margin-bottom:.5rem}
+.q-category{display:inline-block;font-size:12px;font-weight:500;padding:3px 10px;border-radius:20px;margin-bottom:1rem}
+.q-cat-core{background:var(--accent-light);color:var(--accent)}
+.q-cat-social{background:var(--teal-light);color:var(--teal)}
+.q-cat-thinking{background:var(--coral-light);color:var(--coral)}
+.q-cat-growth{background:var(--amber-light);color:var(--amber)}
+.q-text{font-size:1.25rem;font-weight:500;margin-bottom:.5rem;line-height:1.4}
+.q-sub{font-size:14px;color:var(--text2);margin-bottom:2rem}
+.likert{display:flex;flex-direction:column;gap:10px;margin-bottom:2rem}
+.likert-opt{display:flex;align-items:center;gap:12px;background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius-sm);padding:12px 16px;cursor:pointer;transition:border-color .2s,background .2s}
+.likert-opt:hover{border-color:var(--accent-mid);background:var(--accent-light)}
+.likert-opt.selected{border-color:var(--accent);background:var(--accent-light)}
+.likert-dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;transition:background .2s,border-color .2s}
+.likert-opt.selected .likert-dot{background:var(--accent);border-color:var(--accent)}
+.likert-label{font-size:15px;color:var(--text)}
+.q-nav{display:flex;justify-content:space-between;align-items:center}
+.btn-secondary{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 20px;font-size:15px;cursor:pointer;color:var(--text);transition:background .2s}
+.btn-secondary:hover{background:var(--surface2)}
+.btn-next{background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);padding:10px 24px;font-size:15px;cursor:pointer;transition:opacity .2s;display:flex;align-items:center;gap:6px}
+.btn-next:hover{opacity:.9}
+.btn-next:disabled{opacity:.4;cursor:not-allowed}
+
+/* Results */
+.results-header{text-align:center;margin-bottom:2rem}
+.results-header h2{font-size:1.8rem;font-weight:500;margin-bottom:.5rem}
+.results-header p{color:var(--text2);font-size:15px}
+.constellation-wrap{background:#0f1123;border-radius:var(--radius);padding:1.25rem;margin-bottom:1.5rem;text-align:center}
+.constellation-title{font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:1rem}
+.cat-scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:1.5rem}
+.cat-card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius);padding:1rem}
+.cat-card-label{font-size:12px;color:var(--text3);margin-bottom:6px}
+.cat-card-score{font-size:1.8rem;font-weight:500;line-height:1}
+.cat-card-max{font-size:13px;color:var(--text3)}
+.cat-bar{height:4px;border-radius:2px;background:var(--surface2);margin-top:8px;overflow:hidden}
+.cat-bar-fill{height:100%;border-radius:2px}
+.section-title{font-size:1rem;font-weight:500;margin-bottom:1rem;color:var(--text2)}
+.skill-badge{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:500}
+.badge-strong{background:#eaf3de;color:#3b6d11}
+.badge-growing{background:#faeeda;color:#854f0b}
+.badge-develop{background:#fcebeb;color:#a32d2d}
+[data-theme=dark] .badge-strong{background:#173404;color:#c0dd97}
+[data-theme=dark] .badge-growing{background:#412402;color:#fac775}
+[data-theme=dark] .badge-develop{background:#501313;color:#f09595}
+.suggestions{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:2rem}
+.suggestion-item{border-bottom:0.5px solid var(--border);padding:1rem 0}
+.suggestion-item:last-child{border-bottom:none;padding-bottom:0}
+.suggestion-item:first-child{padding-top:0}
+.sug-skill{font-size:13px;font-weight:500;color:var(--accent);margin-bottom:4px}
+.sug-text{font-size:14px;color:var(--text2);line-height:1.6}
+.retry-btn{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 20px;font-size:14px;cursor:pointer;color:var(--text);transition:background .2s;display:inline-flex;align-items:center;gap:8px}
+.retry-btn:hover{background:var(--surface2)}
+@media(max-width:540px){h1{font-size:1.6rem}}
+</style>
+</head>
+<body>
+
+<!-- WELCOME -->
+<div class="screen active" id="screen-welcome">
+<div class="container">
+  <header>
+    <span class="logo" id="logo-text">Human Skills in the Age of AI</span>
+    <div class="header-controls">
+      <button class="btn-icon" id="theme-btn">🌙</button>
+      <button class="btn-icon lang-active" id="lang-en" onclick="setLang('en')">EN</button>
+      <button class="btn-icon" id="lang-no" onclick="setLang('no')">NO</button>
+    </div>
+  </header>
+  <div class="hero">
+    <div class="hero-badge" id="badge-text">Self-Assessment for Students</div>
+    <h1 id="hero-title">What kind of person are you becoming?</h1>
+    <p class="hero-sub" id="hero-sub">The future rewards people who can think well, work well with others, and understand themselves. This short assessment helps you discover which human skills you've already developed — and which ones to grow next.</p>
+    <button class="btn-primary" onclick="startTest()"><span id="start-btn-text">Start Assessment</span> ›</button>
+  </div>
+
+  <div style="margin:2.5rem 0;padding:1.5rem;background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius)">
+    <p style="font-size:13px;font-weight:500;color:var(--accent);margin-bottom:.6rem;text-transform:uppercase;letter-spacing:.06em" id="why-eyebrow">Why this matters</p>
+    <p style="font-size:1rem;font-weight:500;margin-bottom:.75rem;color:var(--text)" id="why-title">AI can write, code, and search. It cannot be you.</p>
+    <p style="font-size:14px;color:var(--text2);line-height:1.75;margin-bottom:1rem" id="why-body">We live in a time when AI tools can generate essays, summarise research, and answer almost any question in seconds. That makes certain skills more important than ever — not less. The ability to verify what is true, to think critically about what you read, to stay curious throughout your life, and to work well with other people: these are the skills that no tool can replace. This assessment is built around four areas that together define what it means to thrive as a human in the age of AI.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px" id="why-cats">
+      <div style="padding:.9rem 1rem;border-radius:var(--radius-sm);background:var(--accent-light);border:0.5px solid var(--border)">
+        <p style="font-size:13px;font-weight:500;color:var(--accent);margin-bottom:4px" id="why-c1-title">Core skills</p>
+        <p style="font-size:13px;color:var(--text2);line-height:1.6" id="why-c1-body">Knowing who you are, what drives you, and how to recover when things are hard. These are the foundations of everything else.</p>
+      </div>
+      <div style="padding:.9rem 1rem;border-radius:var(--radius-sm);background:var(--teal-light);border:0.5px solid var(--border)">
+        <p style="font-size:13px;font-weight:500;color:var(--teal);margin-bottom:4px" id="why-c2-title">Social skills</p>
+        <p style="font-size:13px;color:var(--text2);line-height:1.6" id="why-c2-body">AI cannot replace real human connection. Listening, collaborating, resolving conflict, and leading with empathy are irreplaceable.</p>
+      </div>
+      <div style="padding:.9rem 1rem;border-radius:var(--radius-sm);background:var(--coral-light);border:0.5px solid var(--border)">
+        <p style="font-size:13px;font-weight:500;color:var(--coral);margin-bottom:4px" id="why-c3-title">Thinking skills</p>
+        <p style="font-size:13px;color:var(--text2);line-height:1.6" id="why-c3-body">In a world flooded with information, the ability to question, verify, think creatively, and solve real problems is what sets humans apart.</p>
+      </div>
+      <div style="padding:.9rem 1rem;border-radius:var(--radius-sm);background:var(--amber-light);border:0.5px solid var(--border)">
+        <p style="font-size:13px;font-weight:500;color:var(--amber);margin-bottom:4px" id="why-c4-title">Personal growth</p>
+        <p style="font-size:13px;color:var(--text2);line-height:1.6" id="why-c4-body">Staying curious, learning from mistakes, and keeping going when it's difficult — these habits define lifelong learners and future leaders.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- TEST -->
+<div class="screen" id="screen-test">
+<div class="container">
+  <header>
+    <span class="logo" id="test-logo">Human Skills in the Age of AI</span>
+    <div class="header-controls">
+      <button class="btn-icon" id="theme-btn2">🌙</button>
+      <button class="btn-icon lang-active" id="test-lang-en" onclick="setLang('en')">EN</button>
+      <button class="btn-icon" id="test-lang-no" onclick="setLang('no')">NO</button>
+    </div>
+  </header>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  <div id="q-meta-text" class="q-meta"></div>
+  <div id="q-category-badge" class="q-category"></div>
+  <div id="q-text" class="q-text"></div>
+  <div id="q-sub" class="q-sub"></div>
+  <div class="likert" id="likert-options"></div>
+  <div class="q-nav">
+    <button class="btn-secondary" id="btn-back" onclick="prevQ()">← <span id="back-label">Back</span></button>
+    <button class="btn-next" id="btn-next" onclick="nextQ()" disabled><span id="next-label">Next</span> →</button>
+  </div>
+</div>
+</div>
+
+<!-- RESULTS -->
+<div class="screen" id="screen-results">
+<div class="container">
+  <header>
+    <span class="logo" id="res-logo">Human Skills in the Age of AI</span>
+    <div class="header-controls">
+      <button class="btn-icon" id="theme-btn3">🌙</button>
+      <button class="btn-icon lang-active" id="res-lang-en" onclick="setLang('en')">EN</button>
+      <button class="btn-icon" id="res-lang-no" onclick="setLang('no')">NO</button>
+    </div>
+  </header>
+  <div class="results-header">
+    <h2 id="results-title">Your Learning Constellation</h2>
+    <p id="results-sub">Here's a snapshot of the human skills you've developed — and where your next growth awaits.</p>
+  </div>
+  <div class="constellation-wrap">
+    <div class="constellation-title" id="radar-label">Your skill constellation</div>
+    <canvas id="starMap" style="width:100%;height:auto;display:block;border-radius:8px"></canvas>
+    <div id="star-legend" style="display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin-top:12px;font-size:12px"></div>
+  </div>
+  <div class="cat-scores" id="cat-scores"></div>
+  <div id="category-analysis"></div>
+  <div style="margin-bottom:2rem">
+    <div class="section-title" id="sug-title">Where to grow next</div>
+    <div class="suggestions" id="suggestions-list"></div>
+  </div>
+  <div style="text-align:center;margin-top:2rem">
+    <button class="retry-btn" onclick="restart()">↺ <span id="retry-label">Take the assessment again</span></button>
+  </div>
+</div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const DATA = {
+  en:{
+    logo:"Human Skills in the Age of AI",
+    badge:"Self-Assessment for Students",
+    heroTitle:"In the age of AI, what makes you irreplaceable?",
+    heroSub:"The future rewards people who can think well, work well with others, and understand themselves. This short assessment helps you discover which human skills you've already developed and which ones to grow next. Be honest with yourself. The more truthful your answers, the more useful your results will be.",
+    startBtn:"Start Assessment", backLabel:"Back", nextLabel:"Next", finishLabel:"See my results",
+    whyEyebrow:"Why this matters",
+    whyTitle:"AI can write, code, and search. It cannot be you.",
+    whyBody:"We live in a time when AI tools can generate essays, summarise research, and answer almost any question in seconds. That makes certain skills more important than ever — not less. The ability to verify what is true, to think critically about what you read, to stay curious throughout your life, and to work well with other people: these are the skills that no tool can replace. This assessment is built around four areas that together define what it means to thrive as a human in the age of AI.",
+    whyC1Title:"Core skills", whyC1Body:"Knowing who you are, what drives you, and how to recover when things are hard. These are the foundations of everything else.",
+    whyC2Title:"Social skills", whyC2Body:"AI cannot replace real human connection. Listening, collaborating, resolving conflict, and leading with empathy are irreplaceable.",
+    whyC3Title:"Thinking skills", whyC3Body:"In a world flooded with information, the ability to question, verify, think creatively, and solve real problems is what sets humans apart.",
+    whyC4Title:"Personal growth", whyC4Body:"Staying curious, learning from mistakes, and keeping going when it's difficult — these habits define lifelong learners and future leaders.",
+    cats:["Core Skills","Social Skills","Thinking Skills","Personal Growth"],
+    resultsTitle:"Your Learning Constellation",
+    resultsSub:"Here's a snapshot of the human skills you've developed — and where your next growth awaits.",
+    radarLabel:"Your skill star map — bigger & brighter = stronger",
+    catAnalysisTitle:"Your results by category",
+    tagStrongest:"Your strongest area", tagWeakest:"Most room to grow",
+    bestLabel:"Strongest skill", growLabel:"Focus on",
+    sugTitle:"Your top 3 skills to work on — practical suggestions",
+    retryLabel:"Take the assessment again",
+    allStrongMsg:"Excellent — you are strong across all areas! Keep reflecting and challenging yourself.",
+    strong:"Strong", growing:"Growing", develop:"Develop",
+    qMeta:(n,t)=>`Question ${n} of ${t}`,
+    levels:["Not yet — this doesn't describe me","A little — I'm just starting to develop this","Sometimes — I show this in some situations","Often — this is becoming a strength for me","Absolutely — this is a clear strength of mine"],
+    catAnalysis:[
+      {strong:"Self-knowledge, purpose, and inner steadiness are real strengths for you. You have a solid foundation — you know what matters to you, you recover when things get hard, and you show genuine care for others. These qualities will carry you far, especially in situations that require emotional intelligence and personal integrity.",
+       growing:"You're developing a strong inner foundation. You have moments of real clarity about who you are and what drives you — now it's about making these qualities more consistent, especially under pressure or in unfamiliar situations.",
+       develop:"Core skills are the foundation everything else is built on. Right now, developing more self-awareness, a clearer sense of purpose, or greater resilience will have a positive knock-on effect on every other area of your life. This is the most important place to invest your energy."},
+      {strong:"You communicate clearly, work well with others, and navigate differences with maturity. These are rare and highly valued qualities — in school, in work, and in life. People around you likely notice and appreciate how you show up in group situations.",
+       growing:"You're building solid social skills. You have genuine strengths in how you connect and work with others — the next step is to practise these skills in more challenging situations, especially with people who are very different from you or in moments of real conflict.",
+       develop:"Social skills — communication, collaboration, and the ability to handle conflict constructively — are among the most important skills in any environment. Developing these now will open doors that qualifications alone cannot. Start small: one honest conversation, one group where you play a new role."},
+      {strong:"You think independently, question information, and approach problems with creativity and curiosity. In a world flooded with content and misinformation, these skills are genuinely powerful. You don't just consume — you evaluate, question, and create.",
+       growing:"Your thinking skills are developing well. You show real curiosity and can solve problems when you're engaged. The challenge now is to apply these skills more consistently — especially when thinking critically feels uncomfortable or when problems are complex and messy.",
+       develop:"Thinking skills — critical analysis, creativity, problem-solving — are exactly what the age of AI demands most from humans. Machines can process information; they cannot truly question it, reframe it, or imagine something entirely new. Building these skills now is one of the most valuable investments you can make."},
+      {strong:"You show real grit, honesty about your own behaviour, and a genuine commitment to learning and improving. These qualities — responsibility, reflection, and confidence — are what separate people who grow over time from those who stay stuck. You're on a strong path.",
+       growing:"You're building the habits of a lifelong learner. You have moments of real reflection and commitment — now it's about making these more intentional and consistent, especially when it's inconvenient or uncomfortable to look honestly at yourself.",
+       develop:"Personal growth skills are what turn experience into wisdom. Without reflection and responsibility, we repeat the same mistakes. Without grit, we stop before we arrive. Developing these habits now — while you're young and the stakes are lower — will define the kind of person you become over the next decade."}
+    ],
+    questions:[
+      {skill:"Empathy",cat:0,q:"When someone is upset or struggling, I try to understand how they feel — not just fix the problem.",sub:"Empathy — understanding others' perspectives"},
+      {skill:"Agency",cat:0,q:"I take action on things that matter to me, even when no one tells me to.",sub:"Agency — taking initiative and acting independently"},
+      {skill:"Purpose",cat:0,q:"I have a sense of what matters to me and why I do what I do.",sub:"Purpose — knowing what is meaningful to you"},
+      {skill:"Resilience",cat:0,q:"When things go wrong, I recover and keep going rather than giving up.",sub:"Resilience — bouncing back from setbacks"},
+      {skill:"Self-awareness",cat:0,q:"I can honestly recognise my own strengths, weaknesses, and how I come across to others.",sub:"Self-awareness — knowing yourself"},
+      {skill:"Communication",cat:1,q:"I can express my ideas clearly and listen well to understand others.",sub:"Communication — speaking and listening effectively"},
+      {skill:"Collaboration",cat:1,q:"I work well with people who have different opinions or ways of doing things.",sub:"Collaboration — working productively with others"},
+      {skill:"Conflict resolution",cat:1,q:"When there is disagreement, I try to find a calm and fair way through it.",sub:"Conflict resolution — handling disagreement constructively"},
+      {skill:"Leadership",cat:1,q:"I help groups move forward — I take responsibility and help others feel included.",sub:"Leadership — guiding others and taking responsibility"},
+      {skill:"Cultural awareness",cat:1,q:"I respect and try to understand people with different backgrounds and identities.",sub:"Cultural awareness — respecting difference"},
+      {skill:"Critical thinking",cat:2,q:"I question information and check whether arguments are actually well-reasoned.",sub:"Critical thinking — spotting weak arguments and making sound judgments"},
+      {skill:"Creativity",cat:2,q:"I enjoy finding new and original ways to approach problems or express ideas.",sub:"Creativity — generating original ideas"},
+      {skill:"Problem-solving",cat:2,q:"When I face a challenge, I break it down and work through it step by step.",sub:"Problem-solving — finding practical solutions"},
+      {skill:"Adaptability",cat:2,q:"When plans change unexpectedly, I adjust without getting stuck.",sub:"Adaptability — adjusting when things change"},
+      {skill:"Curiosity",cat:2,q:"I ask questions and genuinely want to understand things better — not just get the right answer.",sub:"Curiosity — asking good questions and wanting to learn"},
+      {skill:"Grit",cat:3,q:"I stay committed to goals even when progress is slow or difficult.",sub:"Grit — staying committed over time"},
+      {skill:"Responsibility",cat:3,q:"I follow through on what I say I will do, and I own my mistakes.",sub:"Responsibility — owning your actions"},
+      {skill:"Ethical judgment",cat:3,q:"I think carefully about what is fair and right — even when it is not the easy choice.",sub:"Ethical judgment — deciding what is right"},
+      {skill:"Reflection",cat:3,q:"I regularly think about what went well and what I could do differently.",sub:"Reflection — learning from experience"},
+      {skill:"Confidence",cat:3,q:"I trust my own voice and ideas, even when I am not sure others will agree.",sub:"Confidence — trusting yourself without needing approval"}
+    ],
+    suggestions:{
+      "Empathy":["This week, when a friend seems off, ask: 'How are you actually doing?' then listen without planning your reply. Real listening is rarer than you think.","Choose a film or book about someone whose life is very different from yours. Write 3 sentences about what surprised you most about how they see the world.","Next time someone shares a problem, say: 'That sounds really hard. Tell me more.' Notice how the conversation changes when people feel truly heard."],
+      "Agency":["Identify one thing in your school or community that could be better. Take one concrete step this week to improve it — without being asked.","Set one goal this week that is entirely your own. Follow through, then reflect on how it felt to act from your own motivation.","Practise starting before you feel ready. Pick something you've been putting off and begin it today, even imperfectly."],
+      "Purpose":["Write down 3 things that genuinely matter to you — not what you think should matter, but what you'd care about even if no one was watching.","Ask yourself: if grades and pressure disappeared for a month, what would you spend your time doing? The answer often points toward something real.","Find someone you admire and ask them: 'What drives you?' Listen for what resonates with you personally."],
+      "Resilience":["After your next setback, write one sentence: 'What this taught me is...' Even unfair situations carry information. Finding the lesson is what separates people who grow from those who get stuck.","Build one small daily habit — a short walk, 8 hours of sleep, five minutes of journalling — that holds you steady when things shake.","When things go wrong, ask: 'What would a coach I respect say to me right now?' That voice is trainable and far more useful than self-criticism."],
+      "Self-awareness":["Ask two people you trust: 'What do you think I'm good at, and what gets in my way?' Sit with the answers. What surprises you?","Keep a 3-line journal for two weeks: what happened, how I felt, why I think I felt that way. Read it back — the patterns will surprise you.","Before a difficult conversation, pause and ask: 'What am I actually feeling right now, and where is it coming from?' Naming emotions accurately is a powerful first step."],
+      "Communication":["Record yourself explaining something for 2 minutes. Watch it back. Notice your pace, clarity, and filler words. Most people have never heard themselves speak — it's uncomfortable and incredibly useful.","After someone finishes speaking, summarise what they said before you respond: 'So what I'm hearing is...' This single habit transforms conversations.","Write something that matters to you, then cut it by half. Every word you remove forces clarity. Clear writing is clear thinking."],
+      "Collaboration":["In your next group task, make it your goal to hear from the quietest person before decisions are made. Ask them directly: 'What do you think?'","Replace 'But...' with 'Yes, and...' when you disagree. 'But' shuts conversation down; 'Yes, and' keeps it open. Try it for a week.","After your next group experience, ask honestly: what role did I play? What role do I avoid? Try stepping into the unfamiliar one next time."],
+      "Conflict resolution":["Learn the difference between a position ('I want X') and an interest ('I need X because...'). Most conflicts get stuck on positions — shifting to interests opens up solutions.","Before responding in a tense moment, name the feeling underneath your frustration: 'I feel dismissed when...' rather than 'You're being unfair.'","After any conflict, spend 5 minutes writing what happened from the other person's point of view. Not to excuse them — to understand them."],
+      "Leadership":["Next time something goes wrong in a group, ask: 'What could I have done differently?' rather than explaining why it wasn't your fault.","Practise giving feedback that is honest and kind: say what you observed, the impact it had, and one specific suggestion. Avoid vague praise or harsh criticism — both are useless.","Volunteer to lead something small this term — a class discussion, a group task, a school event. Leadership is a behaviour, not a title."],
+      "Cultural awareness":["Have a genuine conversation with someone whose background or beliefs are very different from yours — not to debate, but to understand.","For one week, notice every assumption you make about someone based on how they look or where they're from. Just notice — awareness is the first step.","Choose one culture or worldview you know very little about and spend 30 minutes genuinely learning. Then ask: what did I get wrong before I knew this?"],
+      "Critical thinking":["Every time you read something that confirms what you already believe, search for the strongest counter-argument. Not to change your mind — to make sure your view can survive scrutiny.","Start noticing logical fallacies in everyday conversation: straw man, appeal to authority, false dilemma. Once you see them, you'll find them everywhere.","In the age of AI, fact-checking is essential. When you read a claim, ask: Who said this? What's their evidence? What might they be leaving out? Could this mislead even if technically true?"],
+      "Creativity":["Set aside 10 minutes a day for something with no right answer — sketching, writing, building, inventing. Creativity atrophies when everything is evaluated and graded.","When stuck, try inversion: ask 'What would the worst possible solution look like?' Describe it in detail. Then reverse it. This breaks mental blocks faster than any other technique.","Expose yourself to fields completely outside your usual interests. The most creative breakthroughs come from connecting ideas across different domains."],
+      "Problem-solving":["Before jumping to solutions, write the problem down in one clear sentence. A well-defined problem is already halfway solved.","Break your next challenge into steps so small the first one takes under 5 minutes. Progress builds momentum, and momentum makes the next step easier.","Ask 'Why?' five times about any problem. Each answer takes you one level deeper toward the real root cause — which is almost never the obvious one."],
+      "Adaptability":["Do one unfamiliar thing each week — a new route, new food, new way of studying. Small acts of deliberate unfamiliarity train your brain to handle change.","When plans change unexpectedly, pause 60 seconds and ask: 'What is still possible here? What can I control?' This redirects energy toward what's actionable.","Think of a time you adapted well. What helped you? Write it down. Knowing your own sources of flexibility means you can call on them deliberately next time."],
+      "Curiosity":["Ask at least one genuine question in every class — not to impress, but because you actually want to know. Real questions change the energy of a room.","Once a week, follow a curiosity with no agenda. Pick something mildly interesting and explore it for 30 minutes. Let one thing lead to another.","Talk to someone who works in a field you've never considered. Ask: 'What surprised you most? What do you wish more people understood?' Other people's passions reveal possibilities you haven't imagined."],
+      "Grit":["Choose one goal that matters and will take more than a month. Write it down, set weekly milestones, and check in every Sunday. Consistency matters more than speed.","When you feel like quitting, use the 10-minute rule: keep going for 10 more minutes before deciding. The urge to quit is usually a wave — it peaks and passes.","Read about someone who persisted through serious difficulty. Look specifically at the moments when they almost gave up. What kept them going? Borrow their strategy."],
+      "Responsibility":["Write down your commitments for the week. Review them honestly at the end: did you follow through? If not, don't justify it — just ask what got in the way.","When something goes wrong involving you, say 'I could have done better by...' before you explain what anyone else did. This is where trust — in yourself and from others — is built.","Take on one thing no one asked you to do, that benefits someone else. Follow it through completely. Responsibility is acting when you see something that needs doing."],
+      "Ethical judgment":["When facing any significant choice, ask: 'Would I be comfortable if everyone I respect could see exactly what I'm doing and why?' This question clarifies what's at stake.","Find a real ethical dilemma in the news or history and argue both sides seriously in writing. Ethical judgment is not about instincts — it's about thinking carefully when instincts conflict.","Think of a time you did something you weren't proud of. Write what happened, why you made that choice, and what you'd do differently now. This is how ethical judgment actually develops."],
+      "Reflection":["After any significant experience, write 3 lines: what happened, what I felt, what I'd do differently. This takes under 3 minutes and builds one of the most powerful learning habits possible.","Set a recurring 10-minute slot once a week for personal reflection. Ask: what worked, what didn't, what's one thing to try differently? Consistency matters more than depth.","Talk to someone you trust about a recent mistake — not to vent, but to understand it. Ask: 'What do you think I could have done differently?' Other perspectives on our own behaviour are invaluable."],
+      "Confidence":["Identify one situation this week where you'd normally stay quiet. Speak up once. Confidence is not certainty — it's willingness to contribute.","Write down 5 things you've done that you're genuinely proud of. Keep this list somewhere you can find it. Read it on days when doubt is loudest.","Learn to separate 'I don't know if I can do this' (healthy uncertainty — the task is challenging) from 'I'm not good enough' (a story, not a fact). Notice which one you're experiencing, and challenge the second one directly."]
+    }
+  },
+  no:{
+    logo:"Menneskelige Ferdigheter i AI-alderen",
+    badge:"Selvvurdering for elever",
+    heroTitle:"I KI-alderen, hva gjør deg uerstattelig?",
+    heroSub:"Fremtiden belønner mennesker som kan tenke godt, samarbeide med andre og forstå seg selv. Denne kortfattede vurderingen hjelper deg å oppdage hvilke menneskelige ferdigheter du allerede har utviklet — og hvilke du kan vokse videre på. Vær ærlig med deg selv — jo mer oppriktige svarene dine er, desto mer nyttige blir resultatene.",
+    startBtn:"Start vurderingen", backLabel:"Tilbake", nextLabel:"Neste", finishLabel:"Se mine resultater",
+    whyEyebrow:"Hvorfor dette er viktig",
+    whyTitle:"KI kan skrive, kode og søke. Det kan ikke være deg.",
+    whyBody:"Vi lever i en tid der KI-verktøy kan skrive tekster, oppsummere forskning og svare på nesten ethvert spørsmål på sekunder. Det gjør visse ferdigheter viktigere enn noensinne — ikke mindre. Evnen til å sjekke hva som er sant, tenke kritisk om det du leser, å forbli nysgjerrig livet ut, og samarbeide godt med andre mennesker: dette er ferdigheter ingen teknologi kan erstatte. Denne vurderingen er bygget rundt fire områder som til sammen definerer hva det vil si å blomstre som menneske i KI-alderen.",
+    whyC1Title:"Kjerneegenskaper", whyC1Body:"Å kjenne seg selv, vite hva som driver deg, og klare å reise seg når ting er vanskelig. Dette er grunnlaget for alt annet.",
+    whyC2Title:"Sosiale ferdigheter", whyC2Body:"KI kan ikke erstatte ekte menneskelig kontakt. Å lytte, samarbeide, løse konflikter og lede med empati er uerstattelig.",
+    whyC3Title:"Tankeferdigheter", whyC3Body:"I en verden oversvømt av informasjon er evnen til å stille spørsmål, verifisere fakta, tenke kreativt og løse virkelige problemer det som skiller mennesker fra maskiner.",
+    whyC4Title:"Personlig vekst", whyC4Body:"Å forbli nysgjerrig, lære av feil og holde ut når det er vanskelig — disse vanene kjennetegner livslange lærere og fremtidige ledere.",
+    cats:["Kjerneegenskaper","Sosiale ferdigheter","Tankeferdigheter","Personlig vekst"],
+    resultsTitle:"Ditt læringskonstellasjon",
+    resultsSub:"Her er et bilde av de menneskelige ferdighetene du har utviklet — og der din neste vekst venter.",
+    radarLabel:"Ditt ferdighets-stjernekart — større & lysere = sterkere",
+    catAnalysisTitle:"Resultatene dine per kategori",
+    tagStrongest:"Ditt sterkeste område", tagWeakest:"Mest rom for vekst",
+    bestLabel:"Sterkeste ferdighet", growLabel:"Fokuser på",
+    sugTitle:"Dine 3 viktigste ferdigheter å jobbe med — praktiske forslag",
+    retryLabel:"Ta vurderingen på nytt",
+    allStrongMsg:"Utmerket — du er sterk på alle områder! Fortsett å reflektere og utfordre deg selv.",
+    strong:"Styrke", growing:"Under utvikling", develop:"Utvikle",
+    qMeta:(n,t)=>`Spørsmål ${n} av ${t}`,
+    levels:["Ikke ennå — dette beskriver meg ikke","Litt — jeg er akkurat i gang med å utvikle dette","Av og til — jeg viser dette i noen situasjoner","Ofte — dette er i ferd med å bli en styrke","Absolutt — dette er tydelig en styrke hos meg"],
+    catAnalysis:[
+      {strong:"Selvkunnskap, formål og indre stabilitet er reelle styrker for deg. Du har et solid fundament — du vet hva som betyr noe for deg, du reiser deg når ting blir vanskelig, og du viser genuin omsorg for andre.",
+       growing:"Du er i ferd med å bygge et sterkt indre fundament. Du har øyeblikk av ekte klarhet om hvem du er og hva som driver deg — nå handler det om å gjøre disse kvalitetene mer konsekvente, særlig under press.",
+       develop:"Kjerneegenskaper er fundamentet alt annet er bygget på. Å utvikle mer selvbevissthet, et tydeligere formål eller større motstandsdyktighet vil ha en positiv ringvirkning på alle andre områder i livet ditt."},
+      {strong:"Du kommuniserer tydelig, samarbeider godt med andre og håndterer forskjeller med modenhet. Dette er sjeldne og høyt verdsatte egenskaper — på skolen, i arbeidslivet og i livet generelt.",
+       growing:"Du bygger solide sosiale ferdigheter. Du har genuine styrker i hvordan du kobler deg til og samarbeider med andre — neste steg er å øve disse ferdighetene i mer krevende situasjoner.",
+       develop:"Sosiale ferdigheter — kommunikasjon, samarbeid og evnen til å håndtere konflikter konstruktivt — er blant de viktigste ferdighetene i alle sammenhenger. Start i det små: én ærlig samtale, én gruppe der du prøver en ny rolle."},
+      {strong:"Du tenker selvstendig, stiller spørsmål ved informasjon og nærmer deg problemer med kreativitet og nysgjerrighet. I en verden oversvømt av innhold og feilinformasjon er disse ferdighetene genuint kraftfulle.",
+       growing:"Tankeferdighetene dine er i god utvikling. Du viser ekte nysgjerrighet og kan løse problemer når du er engasjert. Utfordringen nå er å anvende disse ferdighetene mer konsekvent.",
+       develop:"Tankeferdigheter er nøyaktig det KI-alderen krever mest av mennesker. Maskiner kan behandle informasjon; de kan ikke virkelig stille spørsmål ved den eller forestille seg noe helt nytt."},
+      {strong:"Du viser ekte utholdenhet, ærlighet om din egen atferd og en genuin forpliktelse til å lære og forbedre deg. Disse egenskapene skiller mennesker som vokser over tid fra dem som sitter fast.",
+       growing:"Du bygger vanene til en livslang lærende. Du har øyeblikk av ekte refleksjon og forpliktelse — nå handler det om å gjøre disse mer bevisste og konsekvente.",
+       develop:"Ferdigheter for personlig vekst gjør erfaringer om til visdom. Uten refleksjon gjentar vi de samme feilene. Uten utholdenhet stopper vi før vi kommer frem."}
+    ],
+    questions:[
+      {skill:"Empati",cat:0,q:"Når noen er lei seg eller sliter, prøver jeg å forstå hvordan de har det — ikke bare løse problemet.",sub:"Empati — å forstå andres perspektiver"},
+      {skill:"Handlekraft",cat:0,q:"Jeg tar initiativ til ting som betyr noe for meg, selv om ingen sier jeg må.",sub:"Handlekraft — ta initiativ og handle selvstendig"},
+      {skill:"Formål",cat:0,q:"Jeg har en følelse av hva som betyr noe for meg og hvorfor jeg gjør det jeg gjør.",sub:"Formål — å vite hva som er meningsfullt for deg"},
+      {skill:"Motstandsdyktighet",cat:0,q:"Når ting går galt, reiser jeg meg og fortsetter i stedet for å gi opp.",sub:"Motstandsdyktighet — å reise seg etter tilbakeslag"},
+      {skill:"Selvbevissthet",cat:0,q:"Jeg kan ærlig gjenkjenne mine egne styrker, svakheter og hvordan jeg fremstår for andre.",sub:"Selvbevissthet — å kjenne seg selv"},
+      {skill:"Kommunikasjon",cat:1,q:"Jeg kan formidle ideene mine tydelig og lytte godt for å forstå andre.",sub:"Kommunikasjon — å snakke og lytte effektivt"},
+      {skill:"Samarbeid",cat:1,q:"Jeg arbeider godt med mennesker som har andre meninger eller måter å gjøre ting på.",sub:"Samarbeid — å jobbe produktivt med andre"},
+      {skill:"Konflikthåndtering",cat:1,q:"Når det er uenighet, prøver jeg å finne en rolig og rettferdig vei gjennom det.",sub:"Konflikthåndtering — å håndtere uenighet konstruktivt"},
+      {skill:"Ledelse",cat:1,q:"Jeg hjelper grupper med å komme videre — jeg tar ansvar og hjelper andre til å føle seg inkludert.",sub:"Ledelse — å veilede andre og ta ansvar"},
+      {skill:"Kulturforståelse",cat:1,q:"Jeg respekterer og prøver å forstå mennesker med ulike bakgrunner og identiteter.",sub:"Kulturforståelse — å respektere forskjeller"},
+      {skill:"Kritisk tenkning",cat:2,q:"Jeg stiller spørsmål ved informasjon og sjekker om argumenter faktisk er velunderbygde.",sub:"Kritisk tenkning — å avsløre svake argumenter"},
+      {skill:"Kreativitet",cat:2,q:"Jeg liker å finne nye og originale måter å nærme meg problemer eller uttrykke ideer på.",sub:"Kreativitet — å skape originale ideer"},
+      {skill:"Problemløsning",cat:2,q:"Når jeg møter en utfordring, bryter jeg den ned og arbeider gjennom den steg for steg.",sub:"Problemløsning — å finne praktiske løsninger"},
+      {skill:"Tilpasningsevne",cat:2,q:"Når planer endres uventet, justerer jeg meg uten å sitte fast.",sub:"Tilpasningsevne — å justere seg når ting endrer seg"},
+      {skill:"Nysgjerrighet",cat:2,q:"Jeg stiller spørsmål og ønsker genuint å forstå ting bedre — ikke bare få det riktige svaret.",sub:"Nysgjerrighet — å stille gode spørsmål og ville lære"},
+      {skill:"Utholdenhet",cat:3,q:"Jeg holder meg forpliktet til mål selv når fremgangen er langsom eller vanskelig.",sub:"Utholdenhet — å holde seg forpliktet over tid"},
+      {skill:"Ansvarsfølelse",cat:3,q:"Jeg holder det jeg sier jeg skal gjøre, og jeg eier mine feil.",sub:"Ansvarsfølelse — å ta ansvar for handlingene dine"},
+      {skill:"Etisk vurdering",cat:3,q:"Jeg tenker nøye på hva som er rettferdig og riktig — selv når det ikke er det enkle valget.",sub:"Etisk vurderingsevne — å bestemme hva som er riktig"},
+      {skill:"Refleksjon",cat:3,q:"Jeg tenker jevnlig på hva som gikk bra og hva jeg kunne gjort annerledes.",sub:"Refleksjon — å lære av erfaringer"},
+      {skill:"Selvtillit",cat:3,q:"Jeg stoler på min egen stemme og mine ideer, selv når jeg ikke er sikker på at andre vil være enige.",sub:"Selvtillit — å stole på deg selv"}
+    ],
+    suggestions:{
+      "Empati":["Spør en venn: 'Hvordan har du det egentlig?' og lytt uten å planlegge svaret ditt. Ekte lytting er sjeldnere enn du tror.","Se en film om noen med et liv veldig ulikt ditt. Skriv 3 setninger om hva som overrasket deg mest.","Neste gang noen deler et problem, si: 'Det høres vanskelig ut. Fortell meg mer.' Legg merke til hvordan samtalen endrer seg."],
+      "Handlekraft":["Finn noe i skolen eller nærmiljøet som kan bli bedre. Ta ett konkret steg denne uken for å forbedre det — uten at noen ba deg.","Sett ett mål denne uken som er helt ditt eget. Gjennomfør det, og reflekter over hvordan det føltes å handle fra din egen motivasjon.","Øv på å starte før du føler deg klar. Velg noe du har utsatt og begynn i dag, selv om det ikke er perfekt."],
+      "Formål":["Skriv ned 3 ting som genuint betyr noe for deg — ikke hva du tror bør bety noe, men hva du ville bry deg om selv om ingen så på.","Spør deg selv: hvis karakterer og press forsvant i en måned, hva ville du brukt tiden din på?","Finn noen du beundrer og spør: 'Hva driver deg?' Lytt etter hva som resonerer med deg personlig."],
+      "Motstandsdyktighet":["Etter ditt neste tilbakeslag, skriv én setning: 'Det dette lærte meg er...' Selv urettferdige situasjoner inneholder informasjon.","Bygg én liten daglig vane — en kort tur, 8 timers søvn — som holder deg stabil når ting rister.","Når ting går galt, spør: 'Hva ville en coach jeg respekterer sagt til meg nå?' Denne stemmen er treningsbar og mye mer nyttig enn selvkritikk."],
+      "Selvbevissthet":["Spør to du stoler på: 'Hva tror du jeg er flink til, og hva hindrer meg?' Sett deg med svarene. Hva overrasker deg?","Skriv en 3-linjes dagbok i to uker: hva skjedde, hva jeg følte, hvorfor jeg tror jeg følte det. Les den tilbake — mønstrene vil overraske deg.","Før en vanskelig samtale, spør deg selv: 'Hva føler jeg egentlig nå, og hvor kommer det fra?' Å navngi følelser nøyaktig er et kraftfullt første steg."],
+      "Kommunikasjon":["Ta opp deg selv mens du forklarer noe i 2 minutter. Se det tilbake. Legg merke til tempo, klarhet og fylleord. Ubehagelig og utrolig nyttig.","Etter at noen er ferdig med å snakke, oppsummer hva de sa: 'Så det jeg hører er...' Denne vanen forandrer samtaler.","Skriv noe som betyr noe for deg, og kutt det deretter i halvparten. Hvert ord du fjerner tvinger frem klarhet."],
+      "Samarbeid":["I din neste gruppeoppgave, sørg for å høre fra den roligste personen før beslutninger tas. Spør direkte: 'Hva tenker du?'","Erstatt 'Men...' med 'Ja, og...' når du er uenig. 'Men' lukker samtalen; 'Ja, og' holder den åpen. Prøv det i en uke.","Etter din neste gruppeerfaring, spør ærlig: hvilken rolle spilte jeg? Hvilken unngår jeg? Prøv den ukjente rollen neste gang."],
+      "Konflikthåndtering":["Lær forskjellen mellom en posisjon ('Jeg vil ha X') og en interesse ('Jeg trenger X fordi...'). De fleste konflikter sitter fast på posisjoner.","Før du svarer i et spent øyeblikk, navngi følelsen under frustrasjonen: 'Jeg føler meg oversett når...' i stedet for 'Du er urettferdig.'","Bruk 5 minutter etter en konflikt på å skrive hva som skjedde fra den andres perspektiv. Ikke for å unnskylde dem — for å forstå dem."],
+      "Ledelse":["Neste gang noe går galt i en gruppe, spør: 'Hva kunne jeg ha gjort annerledes?' i stedet for å forklare hvorfor det ikke var din feil.","Øv på å gi tilbakemelding som er ærlig og snill: si hva du observerte, hvilken virkning det hadde, og ett konkret forslag.","Meld deg frivillig til å lede noe lite denne terminen — en klassediskusjon, en gruppeoppgave. Ledelse er en atferd, ikke en tittel."],
+      "Kulturforståelse":["Ha en genuin samtale med noen med en bakgrunn eller tro som er veldig ulik din — ikke for å debattere, men for å forstå.","I én uke, legg merke til enhver antagelse du gjør om noen basert på utseende eller opprinnelse. Bare legg merke — bevissthet er første steg.","Velg én kultur eller ett verdenssyn du vet lite om og bruk 30 minutter på å lære om det genuint. Hva tok du feil om?"],
+      "Kritisk tenkning":["Hver gang du leser noe som bekrefter det du allerede tror, søk etter det sterkeste motargumentet. Ikke for å skifte mening — for å sikre at synet ditt tåler gransking.","Begynn å legge merke til logiske feilslutninger i hverdagssamtaler. Når du ser dem, finner du dem overalt.","Når du leser et påstand, spør: Hvem sa dette? Hva er bevisene? Hva kan de utelate? Disse fire spørsmålene vil tjene deg for alltid."],
+      "Kreativitet":["Sett av 10 minutter daglig til noe uten riktig svar — tegning, skriving, bygging, oppfinnelse. Kreativitet svinner når alt vurderes og karaktersettes.","Når du sitter fast, prøv inversjon: 'Hvordan ville den verste løsningen se ut?' Beskriv den i detalj. Snu den deretter. Dette bryter mental blokkering raskere enn noe annet.","Utsett deg for felt helt utenfor dine vanlige interesser. De mest kreative gjennombruddene kommer fra å koble ideer på tvers av ulike domener."],
+      "Problemløsning":["Før du hopper til løsninger, skriv problemet ned i én klar setning. Et veldefinert problem er allerede halvveis løst.","Del din neste utfordring inn i steg så små at det første tar under 5 minutter. Fremgang bygger momentum.","Spør 'Hvorfor?' fem ganger om et problem. Hvert svar tar deg ett nivå dypere mot den egentlige årsaken."],
+      "Tilpasningsevne":["Gjør noe ukjent bevisst hver uke — en ny rute, ny mat, ny måte å studere på. Små handlinger av bevisst fremmedhet trener hjernen til å håndtere endring.","Når planer endrer seg uventet, pause 60 sekunder og spør: 'Hva er fortsatt mulig her?' Dette omdirigerer energi mot det håndterbare.","Tenk på en gang du tilpasset deg godt. Hva hjalp deg? Skriv det ned og bygg det inn i verktøykassen din."],
+      "Nysgjerrighet":["Still minst ett genuint spørsmål i hver klasse — ikke for å imponere, men fordi du faktisk vil vite. Ekte spørsmål forandrer energien i et rom.","En gang i uken, følg en nysgjerrighet uten agenda. Velg noe litt interessant og utforsk det i 30 minutter. La ett lede til ett annet.","Snakk med noen som jobber i et felt du aldri har vurdert. Spør: 'Hva overrasket deg mest?' Andre menneskers lidenskaper avslører muligheter du ikke har forestilt deg."],
+      "Utholdenhet":["Velg ett mål som betyr noe og vil ta mer enn en måned. Skriv det ned, sett ukentlige milepæler, og sjekk inn hver søndag. Konsistens betyr mer enn fart.","Når du vil gi opp, bruk 10-minutters-regelen: hold ut i 10 minutter til før du bestemmer deg. Lysten til å gi opp er vanligvis en bølge — den topper seg og gir seg.","Les om noen som holdt ut gjennom ekte vanskeligheter. Se spesifikt på øyeblikkene da de nesten ga opp. Hva holdt dem i gang?"],
+      "Ansvarsfølelse":["Skriv ned forpliktelsene dine for uken. Gjennomgå dem ærlig til slutt: holdt du det? Hvis ikke, ikke rettferdiggjør det — spør hva som kom i veien.","Når noe går galt der du er involvert, si 'Jeg kunne ha gjort bedre ved...' før du forklarer hva andre gjorde.","Ta på deg noe ingen ba deg gjøre, som gagner noen andre. Gjennomfør det helt."],
+      "Etisk vurdering":["Når du møter et viktig valg, spør: 'Ville jeg vært komfortabel hvis alle jeg respekterer kunne se nøyaktig hva jeg gjør og hvorfor?'","Finn et reelt etisk dilemma i nyhetene og argumenter alvorlig for begge sider skriftlig. Etisk vurdering handler om å tenke nøye når intuisjoner kolliderer.","Tenk på en gang du gjorde noe du ikke var stolt av. Skriv hva som skjedde, hvorfor du tok det valget, og hva du ville gjort annerledes nå."],
+      "Refleksjon":["Etter enhver viktig opplevelse, skriv 3 linjer: hva skjedde, hva jeg følte, hva jeg ville gjort annerledes. Under 3 minutter og bygger en av de kraftigste læringsvanene.","Sett av en fast 10-minutters slot ukentlig. Spør: hva fungerte, hva fungerte ikke, hva er én ting å prøve annerledes? Konsistens betyr mer enn dybde.","Snakk med noen du stoler på om en nylig feil — ikke for å klage, men for å forstå den. Spør: 'Hva tror du jeg kunne ha gjort annerledes?'"],
+      "Selvtillit":["Finn én situasjon denne uken der du vanligvis ville holdt deg stille. Si noe én gang. Selvtillit er ikke sikkerhet — det er vilje til å bidra.","Skriv ned 5 ting du har gjort som du genuint er stolt av. Behold denne listen og les den på dager når tvil er høyest.","Lær å skille mellom 'Jeg vet ikke om jeg kan gjøre dette' (sunn usikkerhet) og 'Jeg er ikke god nok' (en historie, ikke et faktum). Utfordre den andre direkte."]
+    }
+  }
+};
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let lang='en', theme='light', curQ=0, answers=[];
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function t(){ return DATA[lang]; }
+function $(id){ return document.getElementById(id); }
+function setTxt(id,txt){ const el=$(id); if(el) el.textContent=txt; }
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $('screen-'+id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function setLang(l){
+  lang=l;
+  ['lang-en','lang-no','test-lang-en','test-lang-no','res-lang-en','res-lang-no'].forEach(id=>{
+    const el=$(id); if(!el) return;
+    el.classList.toggle('lang-active',(l==='en'&&id.includes('en'))||(l==='no'&&id.includes('no')));
+  });
+  document.documentElement.lang=l;
+  updateStaticTexts();
+  if($('screen-test').classList.contains('active')) renderQ();
+  if($('screen-results').classList.contains('active')) renderResults();
+}
+
+function toggleTheme(){
+  theme=theme==='light'?'dark':'light';
+  document.documentElement.setAttribute('data-theme',theme);
+  const icon=theme==='dark'?'☀️':'🌙';
+  ['theme-btn','theme-btn2','theme-btn3'].forEach(id=>{ const el=$(id); if(el) el.textContent=icon; });
+  if($('screen-results').classList.contains('active')) buildStarMap();
+}
+
+['theme-btn','theme-btn2','theme-btn3'].forEach(id=>{
+  const el=$(id); if(el) el.onclick=toggleTheme;
+});
+
+function updateStaticTexts(){
+  const d=t();
+  setTxt('logo-text',d.logo); setTxt('test-logo',d.logo); setTxt('res-logo',d.logo);
+  setTxt('badge-text',d.badge); setTxt('hero-title',d.heroTitle); setTxt('hero-sub',d.heroSub);
+  setTxt('start-btn-text',d.startBtn);
+  setTxt('why-eyebrow',d.whyEyebrow); setTxt('why-title',d.whyTitle); setTxt('why-body',d.whyBody);
+  setTxt('why-c1-title',d.whyC1Title); setTxt('why-c1-body',d.whyC1Body);
+  setTxt('why-c2-title',d.whyC2Title); setTxt('why-c2-body',d.whyC2Body);
+  setTxt('why-c3-title',d.whyC3Title); setTxt('why-c3-body',d.whyC3Body);
+  setTxt('why-c4-title',d.whyC4Title); setTxt('why-c4-body',d.whyC4Body);
+}
+
+// ── TEST ──────────────────────────────────────────────────────────────────────
+function startTest(){ curQ=0; answers=new Array(20).fill(null); showScreen('test'); renderQ(); }
+function restart(){ showScreen('welcome'); }
+
+function renderQ(){
+  const d=t(), q=d.questions[curQ], total=d.questions.length;
+  $('progress-fill').style.width=((curQ/total)*100)+'%';
+  $('q-meta-text').textContent=d.qMeta(curQ+1,total);
+  const badge=$('q-category-badge');
+  badge.textContent=d.cats[q.cat];
+  badge.className='q-category '+['q-cat-core','q-cat-social','q-cat-thinking','q-cat-growth'][q.cat];
+  $('q-text').textContent=q.q;
+  $('q-sub').textContent=q.sub;
+  const opts=$('likert-options'); opts.innerHTML='';
+  d.levels.forEach((lbl,i)=>{
+    const div=document.createElement('div');
+    div.className='likert-opt'+(answers[curQ]===i+1?' selected':'');
+    div.innerHTML=`<span class="likert-dot"></span><span class="likert-label">${lbl}</span>`;
+    div.onclick=()=>{
+      answers[curQ]=i+1;
+      document.querySelectorAll('.likert-opt').forEach(o=>o.classList.remove('selected'));
+      div.classList.add('selected');
+      $('btn-next').disabled=false;
+    };
+    opts.appendChild(div);
+  });
+  $('btn-next').disabled=answers[curQ]===null;
+  $('btn-back').style.visibility=curQ===0?'hidden':'visible';
+  const nl=$('next-label');
+  if(nl) nl.textContent=curQ===total-1?d.finishLabel:d.nextLabel;
+}
+
+function nextQ(){
+  if(answers[curQ]===null) return;
+  curQ++;
+  if(curQ>=t().questions.length){ showScreen('results'); renderResults(); return; }
+  renderQ();
+}
+function prevQ(){ if(curQ>0){ curQ--; renderQ(); } }
+
+// ── RESULTS ───────────────────────────────────────────────────────────────────
+function renderResults(){
+  const d=t();
+  setTxt('results-title',d.resultsTitle);
+  setTxt('results-sub',d.resultsSub);
+  setTxt('radar-label',d.radarLabel);
+  setTxt('sug-title',d.sugTitle);
+  setTxt('retry-label',d.retryLabel);
+
+  const catScores=[[],[],[],[]];
+  d.questions.forEach((q,i)=>catScores[q.cat].push(answers[i]||3));
+  const catAvg=catScores.map(arr=>arr.reduce((a,b)=>a+b,0)/arr.length);
+
+  buildCatCards(catAvg);
+  buildStarMap();
+  buildCategoryAnalysis(d,catAvg);
+  buildSuggestions(d,catAvg);
+}
+
+function buildCatCards(catAvg){
+  const colors=['#534ab7','#1d9e75','#d85a30','#ba7517'];
+  const d=t();
+  $('cat-scores').innerHTML=d.cats.map((name,i)=>{
+    const pct=Math.round((catAvg[i]/5)*100);
+    return `<div class="cat-card">
+      <div class="cat-card-label">${name}</div>
+      <div><span class="cat-card-score" style="color:${colors[i]}">${catAvg[i].toFixed(1)}</span><span class="cat-card-max">/5</span></div>
+      <div class="cat-bar"><div class="cat-bar-fill" style="width:${pct}%;background:${colors[i]}"></div></div>
+    </div>`;
+  }).join('');
+}
+
+// ── STAR MAP ──────────────────────────────────────────────────────────────────
+function drawStar(ctx,cx,cy,r,color){
+  const spikes=5,outer=r,inner=r*0.42;
+  let rot=Math.PI/2*3,x,y,step=Math.PI/spikes;
+  ctx.beginPath(); ctx.moveTo(cx,cy-outer);
+  for(let i=0;i<spikes;i++){
+    x=cx+Math.cos(rot)*outer; y=cy+Math.sin(rot)*outer; ctx.lineTo(x,y); rot+=step;
+    x=cx+Math.cos(rot)*inner; y=cy+Math.sin(rot)*inner; ctx.lineTo(x,y); rot+=step;
+  }
+  ctx.lineTo(cx,cy-outer); ctx.closePath();
+  const g=ctx.createRadialGradient(cx,cy-r*0.3,0,cx,cy,outer);
+  g.addColorStop(0,'#ffffff'); g.addColorStop(0.45,color); g.addColorStop(1,color+'99');
+  ctx.fillStyle=g; ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,0.35)'; ctx.lineWidth=0.6; ctx.stroke();
+}
+
+function buildStarMap(){
+  const canvas=$('starMap'); if(!canvas) return;
+  const d=t();
+  const W=660, H=500;
+  canvas.width=W; canvas.height=H;
+
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#0b0d1e'; ctx.fillRect(0,0,W,H);
+
+  // Background twinkle stars
+  const rng=s=>{let x=Math.sin(s)*10000;return x-Math.floor(x);};
+  for(let i=0;i<130;i++){
+    ctx.beginPath();
+    ctx.arc(rng(i*6.3)*W,rng(i*3.1)*H,rng(i*1.7)*1.1+0.2,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,255,255,${rng(i*4.9)*0.4+0.1})`; ctx.fill();
+  }
+
+  // Dividers
+  ctx.strokeStyle='rgba(255,255,255,0.06)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(W/2,0); ctx.lineTo(W/2,H); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0,H/2); ctx.lineTo(W,H/2); ctx.stroke();
+
+  const catColors=['#b3aaff','#4ef5c0','#ffb07a','#ffe07a'];
+  const catGlow  =['#534ab7','#1d9e75','#d85a30','#ba7517'];
+
+  // Quadrant layout: top-left, top-right, bottom-left, bottom-right
+  const zones=[
+    {x:10, y:10,  w:W/2-15, h:H/2-15},
+    {x:W/2+5, y:10,  w:W/2-15, h:H/2-15},
+    {x:10, y:H/2+5, w:W/2-15, h:H/2-15},
+    {x:W/2+5, y:H/2+5, w:W/2-15, h:H/2-15},
+  ];
+
+  // 5 star positions per zone (as ratios), spread generously
+  const patterns=[
+    [{rx:.18,ry:.25},{rx:.55,ry:.15},{rx:.80,ry:.38},{rx:.35,ry:.62},{rx:.72,ry:.75}],
+    [{rx:.15,ry:.20},{rx:.50,ry:.12},{rx:.82,ry:.30},{rx:.28,ry:.65},{rx:.68,ry:.78}],
+    [{rx:.20,ry:.22},{rx:.58,ry:.14},{rx:.78,ry:.44},{rx:.32,ry:.68},{rx:.70,ry:.80}],
+    [{rx:.22,ry:.24},{rx:.56,ry:.13},{rx:.80,ry:.42},{rx:.30,ry:.66},{rx:.68,ry:.78}],
+  ];
+
+  const allStarPos=[];
+
+  zones.forEach((z,zi)=>{
+    const skills=d.questions.filter(q=>q.cat===zi);
+    const pts=patterns[zi];
+    const col=catColors[zi], glow=catGlow[zi];
+    const starPos=[];
+
+    // Category label
+    ctx.font='bold 10px -apple-system,sans-serif';
+    ctx.fillStyle=col+'cc';
+    ctx.textAlign=zi%2===0?'left':'right';
+    ctx.textBaseline='top';
+    ctx.fillText(d.cats[zi].toUpperCase(), zi%2===0?z.x+6:z.x+z.w-6, z.y+6);
+
+    skills.forEach((sk,si)=>{
+      const idx=d.questions.indexOf(sk);
+      const score=answers[idx]||1;
+      const sx=z.x+pts[si].rx*z.w;
+      const sy=z.y+pts[si].ry*z.h;
+      const r=4+score*2.6; // 6.6 to 17
+
+      // Glow halo
+      const glowR=r*4;
+      const gg=ctx.createRadialGradient(sx,sy,0,sx,sy,glowR);
+      gg.addColorStop(0,glow+Math.round((0.12+score*0.05)*255).toString(16).padStart(2,'0'));
+      gg.addColorStop(1,'transparent');
+      ctx.beginPath(); ctx.arc(sx,sy,glowR,0,Math.PI*2);
+      ctx.fillStyle=gg; ctx.fill();
+
+      drawStar(ctx,sx,sy,r,col);
+      starPos.push({x:sx,y:sy,r,score});
+
+      // Label — split multi-word skills
+      const words=sk.skill.split(' ');
+      ctx.textAlign='center'; ctx.textBaseline='top';
+      const labelY=sy+r+5;
+      if(words.length===1){
+        ctx.font=`${score>=4?'600':'400'} 10px -apple-system,sans-serif`;
+        ctx.fillStyle=score>=4?'#ffffff':'rgba(255,255,255,0.72)';
+        ctx.fillText(words[0],sx,labelY);
+      } else {
+        ctx.font=`${score>=4?'600':'400'} 10px -apple-system,sans-serif`;
+        ctx.fillStyle=score>=4?'#ffffff':'rgba(255,255,255,0.72)';
+        ctx.fillText(words[0],sx,labelY);
+        ctx.fillText(words.slice(1).join(' '),sx,labelY+13);
+      }
+    });
+
+    // Constellation lines
+    ctx.strokeStyle=col+'2a'; ctx.lineWidth=0.9;
+    for(let i=0;i<starPos.length-1;i++){
+      ctx.beginPath(); ctx.moveTo(starPos[i].x,starPos[i].y);
+      ctx.lineTo(starPos[i+1].x,starPos[i+1].y); ctx.stroke();
+    }
+    if(starPos.length>1){
+      ctx.beginPath(); ctx.moveTo(starPos[starPos.length-1].x,starPos[starPos.length-1].y);
+      ctx.lineTo(starPos[0].x,starPos[0].y); ctx.stroke();
+    }
+    allStarPos.push(...starPos);
+  });
+
+  // Legend
+  const leg=$('star-legend'); if(!leg) return;
+  leg.innerHTML=[
+    {label:lang==='no'?'★ stor & lys = sterk':'★ large & bright = strong',c:'rgba(255,255,255,0.95)'},
+    {label:lang==='no'?'★ middels':'★ developing',c:'rgba(255,255,255,0.6)'},
+    {label:lang==='no'?'★ liten & dim = utvikle':'★ small & dim = develop',c:'rgba(255,255,255,0.3)'}
+  ].map(x=>`<span style="color:${x.c}">${x.label}</span>`).join('');
+}
+
+// ── CATEGORY ANALYSIS ─────────────────────────────────────────────────────────
+function buildCategoryAnalysis(d, catAvg){
+  const catColors=[['#534ab7','#eeedfe'],['#1d9e75','#e1f5ee'],['#d85a30','#faece7'],['#ba7517','#faeeda']];
+  const sorted=[...catAvg.map((a,i)=>({i,a}))].sort((x,y)=>y.a-x.a);
+  const strongest=sorted[0].i, weakest=sorted[sorted.length-1].i;
+
+  let html=`<div class="section-title" style="margin-bottom:1rem">${d.catAnalysisTitle}</div>`;
+  catAvg.forEach((avg,i)=>{
+    const pct=Math.round((avg/5)*100);
+    const skills=d.questions.map((q,qi)=>q.cat===i?{name:q.skill,score:answers[qi]||0}:null).filter(Boolean);
+    const best=skills.reduce((a,b)=>a.score>=b.score?a:b);
+    const worst=skills.reduce((a,b)=>a.score<=b.score?a:b);
+    const level=avg>=4?'strong':avg>=3?'growing':'develop';
+    const badgeLabel=d[level]; const badgeClass='badge-'+level;
+    const desc=d.catAnalysis[i][level];
+    const tag=i===strongest?`<span style="font-size:11px;background:#eaf3de;color:#3b6d11;padding:2px 8px;border-radius:10px;font-weight:500;margin-left:6px">${d.tagStrongest}</span>`:i===weakest?`<span style="font-size:11px;background:#fcebeb;color:#a32d2d;padding:2px 8px;border-radius:10px;font-weight:500;margin-left:6px">${d.tagWeakest}</span>`:'';
+
+    html+=`<div style="background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius);padding:1.25rem;margin-bottom:12px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;flex-wrap:wrap;gap:8px">
+        <div style="display:flex;align-items:center;gap:8px"><strong style="font-size:15px">${d.cats[i]}</strong>${tag}</div>
+        <span class="skill-badge ${badgeClass}">${badgeLabel} — ${avg.toFixed(1)}/5</span>
+      </div>
+      <div style="height:6px;border-radius:3px;background:var(--surface2);margin-bottom:1rem;overflow:hidden">
+        <div style="height:100%;width:${pct}%;background:${catColors[i][0]};border-radius:3px"></div>
+      </div>
+      <p style="font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:.75rem">${desc}</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:13px">
+        <span style="background:var(--accent-light);color:var(--accent);padding:3px 10px;border-radius:10px">✦ ${d.bestLabel}: ${best.name} (${best.score}/5)</span>
+        <span style="background:#fcebeb;color:#a32d2d;padding:3px 10px;border-radius:10px">↑ ${d.growLabel}: ${worst.name} (${worst.score}/5)</span>
+      </div>
+    </div>`;
+  });
+  $('category-analysis').innerHTML=html;
+}
+
+function buildSuggestions(d, catAvg){
+  const el=$('suggestions-list'); el.innerHTML='';
+  const ranked=d.questions.map((q,i)=>({q,score:answers[i]||0})).sort((a,b)=>a.score-b.score).slice(0,3);
+  if(!ranked.length){el.innerHTML=`<p style="color:var(--text2);font-size:14px">${d.allStrongMsg}</p>`;return;}
+  ranked.forEach(({q,score})=>{
+    const sugs=d.suggestions[q.skill]||[];
+    const tip=sugs[Math.floor(Math.random()*sugs.length)]||'';
+    el.innerHTML+=`<div class="suggestion-item"><div class="sug-skill">★ ${q.skill} — ${score}/5</div><div class="sug-text">${tip}</div></div>`;
+  });
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+updateStaticTexts();
+if(window.matchMedia('(prefers-color-scheme: dark)').matches){
+  theme='dark';
+  document.documentElement.setAttribute('data-theme','dark');
+  ['theme-btn','theme-btn2','theme-btn3'].forEach(id=>{ const el=$(id); if(el) el.textContent='☀️'; });
+}
+</script>
+</body>
+</html>
